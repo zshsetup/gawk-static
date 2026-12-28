@@ -41,7 +41,7 @@ expect() {
 }
 
 version="$("$GAWK" --version | head -n 1)"
-echo "$version" | grep -q '^GNU Awk ' || fail "gawk --version"
+grep -q '^GNU Awk ' <<<"$version" || fail "gawk --version"
 pass "$version"
 
 expect 3 'BEGIN { print 1 + 2 }'
@@ -72,7 +72,7 @@ if [ "$LIBC" = musl ]; then
 elif [ "$(uname -s)" = Darwin ]; then
   utf8=en_US.UTF-8
 else
-  utf8="$(locale -a 2>/dev/null | grep -i -m 1 -E '^(C|en_US)\.utf-?8$' || true)"
+  utf8="$(grep -i -m 1 -E '^(C|en_US)\.utf-?8$' < <(locale -a 2>/dev/null) || true)"
 fi
 if [ -n "$utf8" ]; then
   got="$(LC_ALL="$utf8" "$GAWK" 'BEGIN { print length("äöü") }')"
